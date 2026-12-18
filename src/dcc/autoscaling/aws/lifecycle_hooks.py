@@ -1,8 +1,9 @@
-"""Lifecycle hook manager for AWS Auto Scaling.
+"""Lifecycle hook manager — IN-MEMORY SIMULATION, not an AWS client.
 
-Provides CRUD operations for lifecycle hooks that intercept instance
-launch/terminate transitions for custom actions. All operations are
-advisory and read-only against the AWS API unless explicitly permitted.
+Provides CRUD-shaped operations for lifecycle hooks that model interception of
+instance launch/terminate transitions. Hooks are stored in a local ``dict``;
+no AWS SDK is imported and no AWS API is called. A hook created here will never
+fire, because no instance lifecycle is ever executed.
 """
 from __future__ import annotations
 

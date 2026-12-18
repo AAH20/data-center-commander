@@ -1,8 +1,9 @@
-"""Launch template manager for AWS Auto Scaling.
+"""Launch template manager — IN-MEMORY SIMULATION, not an AWS client.
 
-Provides CRUD operations for launch templates with validation,
-versioning, and tag management. All operations are advisory and
-read-only against the AWS API unless explicitly permitted.
+Provides CRUD-shaped operations for launch templates with validation,
+versioning, and tag management. Templates are stored in a local ``dict``;
+no AWS SDK is imported and no AWS API is called. A template created here does
+not exist in EC2, and cannot be used to launch an instance.
 """
 from __future__ import annotations
 

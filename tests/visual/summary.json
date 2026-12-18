@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-18T05:37:49.289Z",
+  "timestamp": "2026-10-29T08:16:45.760Z",
   "baseUrl": "http://127.0.0.1:8790",
   "viewport": {
     "width": 1440,
@@ -8,68 +8,116 @@
   "pixelThreshold": 0.1,
   "diffThreshold": 0.01,
   "total": 12,
-  "passed": 12,
-  "failed": 0,
+  "passed": 0,
+  "failed": 12,
   "results": [
     {
       "view": "overview",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "energy",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "analytics",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "finance",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "capacity",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "assets",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "reliability",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "workflows",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "integrations",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "evidence",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "workloads",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     },
     {
       "view": "critical",
-      "status": "pass",
-      "diffFraction": 0.000019290123456790123
+      "status": "fail",
+      "diffFraction": 1,
+      "diffPixels": -1,
+      "totalPixels": -1,
+      "diffPath": null,
+      "error": "size mismatch: 1440x903 vs 1440x900"
     }
   ]
 }

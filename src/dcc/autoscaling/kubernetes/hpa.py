@@ -1,4 +1,12 @@
-"""Horizontal Pod Autoscaler engine — core scaling logic."""
+"""Horizontal Pod Autoscaler engine — SIMULATION, no cluster is contacted.
+
+Computes replica recommendations from metrics supplied by the caller and keeps
+HPA configurations in a local ``dict``. No Kubernetes client is imported, no
+kubeconfig is read, and no API server is called.
+
+``record_scaling_decision`` updates a Python dataclass; it does not scale a
+deployment. Nothing in this module can change replica counts in a cluster.
+"""
 from __future__ import annotations
 
 import math
@@ -21,7 +29,12 @@ from .models import (
 
 
 class HPAEngine:
-    """Core HPA engine for scaling decisions."""
+    """Core HPA engine for SIMULATED scaling decisions.
+
+    Holds HPA configurations in ``self._hpas`` and generated events in
+    ``self._events``. It is a model of HPA behaviour, not a client for one:
+    supplied metrics in, recommendations out, with the only state being local.
+    """
 
     def __init__(self):
         self._hpas: dict[str, HPAConfiguration] = {}
@@ -144,7 +157,7 @@ class HPAEngine:
 
         return recommendation
 
-    def apply_scaling(
+    def record_scaling_decision(
         self,
         cluster: str,
         namespace: str,
@@ -152,7 +165,22 @@ class HPAEngine:
         replicas: int,
         reason: str = "",
     ) -> Optional[ScalingEvent]:
-        """Apply scaling to a target."""
+        """Record a simulated scaling decision for a target.
+
+        Formerly named ``apply_scaling``, which asserted a side effect this
+        method does not have. It clamps ``replicas`` to the target's min/max,
+        writes the result to ``hpa.target.current_replicas`` on a local
+        dataclass, marks the configuration ``SCALING``, and appends an event to
+        ``self._events``.
+
+        It does NOT scale anything: no Kubernetes client is imported, no API
+        server call is made, and the cluster is unaffected. ``ScalingStatus``
+        here is bookkeeping on a Python object that nothing observes.
+
+        Returns:
+            The recorded ScalingEvent, or None if the target is unknown or the
+            replica count is unchanged.
+        """
         hpa = self.get_hpa(cluster, namespace, name)
         if hpa is None:
             return None
@@ -177,7 +205,7 @@ class HPAEngine:
             status=ScalingStatus.SCALING,
         )
 
-        # Update target
+        # Update the simulated target object only — no cluster is contacted.
         hpa.target.current_replicas = new_replicas
         hpa.last_scale_time = datetime.now(timezone.utc)
         hpa.status = ScalingStatus.SCALING

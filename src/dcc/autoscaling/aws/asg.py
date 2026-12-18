@@ -1,8 +1,14 @@
-"""Auto Scaling Group manager for AWS.
+"""Auto Scaling Group manager — IN-MEMORY SIMULATION, not an AWS client.
 
-Provides CRUD operations for ASGs with validation, instance management,
-and capacity tracking. All operations are advisory and read-only against
-the AWS API unless explicitly permitted.
+Provides CRUD-shaped operations for ASGs with validation, instance management,
+and capacity tracking. Everything is held in a local ``dict``; this module
+imports no AWS SDK and issues no AWS API call.
+
+The method names mirror the AWS API (``create``, ``update``, ``delete``,
+``set_desired_capacity``, ``suspend_processes``) but the effects are confined to
+the ``ASGManager`` instance. Creating an ASG here does not create one in AWS,
+and deleting one here deletes nothing outside this process. A new manager starts
+empty and never discovers existing infrastructure.
 """
 from __future__ import annotations
 
@@ -39,7 +45,12 @@ class ASGValidationError(ASGError):
 
 
 class ASGManager:
-    """Manages AWS Auto Scaling Groups."""
+    """Manages a simulated set of Auto Scaling Groups in local memory.
+
+    Despite the name and method names, this is NOT an AWS client. Groups live in
+    ``self._asgs`` and exist only for the lifetime of this object. Nothing here
+    can create, resize or delete an ASG in an AWS account.
+    """
 
     def __init__(self, template_manager: LaunchTemplateManager | None = None) -> None:
         self._asgs: dict[str, AutoScalingGroup] = {}
@@ -298,10 +309,16 @@ class ASGManager:
         raise ASGNotFoundError(f"Instance {instance_id} not found in ASG {asg_id}")
 
     def set_desired_capacity(self, asg_id: str, desired_capacity: int) -> AutoScalingGroup:
-        """Set the desired capacity of an ASG.
+        """Set the desired capacity on the SIMULATED group.
+
+        This changes ``asg.desired_capacity`` on a Python object and nothing
+        else. It does not call ``SetDesiredCapacity``, does not reach AWS, and
+        no instance will be launched or terminated as a result. Use it to model
+        what a capacity change would cost or how it would propagate, not to
+        perform one.
 
         Returns:
-            The updated AutoScalingGroup.
+            The updated AutoScalingGroup (simulated).
         """
         asg = self.get(asg_id)
         if desired_capacity < asg.min_size or desired_capacity > asg.max_size:

@@ -1,4 +1,28 @@
-"""Autoscaling integrations for Data Center Commander."""
+"""Autoscaling integrations for Data Center Commander.
+
+CAPABILITY NOTICE — READ BEFORE USE
+-----------------------------------
+This package is a SIMULATOR for the AWS and Kubernetes surfaces. It computes
+what a cluster *would* do and cannot change capacity anywhere.
+
+  * ``dcc.autoscaling.aws`` (ASG, launch templates, scaling policies, lifecycle
+    hooks, warm pools) stores everything in local dicts. It imports no AWS SDK
+    and makes no AWS API call. ``ASGManager.set_desired_capacity`` resizes a
+    Python object, not an Auto Scaling Group.
+  * ``dcc.autoscaling.kubernetes`` and ``dcc.autoscaling.kubernetes_vpa`` apply
+    the same arithmetic to dataclasses passed in by the caller. No cluster is
+    contacted; ``HPAEngine.record_scaling_decision`` records a decision, it does
+    not scale anything.
+  * ``dcc.autoscaling.cloud_run.CloudRunAdapter`` is the one exception: it issues
+    real, bounded HTTP requests to the Cloud Run API, but every request is a
+    ``GET`` and it cannot mutate a service.
+
+Nothing in this package is wired into the product. It has no API route, CLI
+command or UI surface; only the test suite imports it. Treat every result here
+as decision support for a human, never as the state of a live environment.
+
+See ``docs/autoscaling-scope.md`` for the evidence behind each claim above.
+"""
 from __future__ import annotations
 
 from pkgutil import extend_path as _extend_path

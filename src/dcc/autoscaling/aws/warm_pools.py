@@ -1,8 +1,9 @@
-"""Warm pool manager for AWS Auto Scaling.
+"""Warm pool manager — IN-MEMORY SIMULATION, not an AWS client.
 
-Provides CRUD operations for warm pools that maintain a pool of pre-initialized
-instances ready to be added to the ASG. All operations are advisory and
-read-only against the AWS API unless explicitly permitted.
+Provides CRUD-shaped operations for warm pools that model keeping a set of
+pre-initialized instances ready to join an ASG. Pools are stored in a local
+``dict``; no AWS SDK is imported and no AWS API is called. A pool created here
+holds no real instances and warms nothing.
 """
 from __future__ import annotations
 

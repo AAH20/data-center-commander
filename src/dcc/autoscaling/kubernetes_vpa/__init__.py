@@ -1,7 +1,12 @@
-"""Kubernetes Vertical Pod Autoscaler (VPA) integration for Data Center Commander.
+"""Kubernetes Vertical Pod Autoscaler (VPA) integration — SIMULATION ONLY.
 
 Provides VPA recommendation analysis, update policy management, and
 scaling decision generation for Kubernetes workloads.
+
+No Kubernetes client is imported and no API server is contacted. VPA objects,
+usage samples and pod records are dataclasses the caller constructs; this module
+computes recommended resource requests from them and cannot resize a container,
+evict a pod or change a VPA's update mode.
 
 Features:
   - VPA recommendation parsing and analysis

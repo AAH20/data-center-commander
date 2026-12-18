@@ -1,8 +1,17 @@
 """GCP Cloud Run adapter — bounded, read-only service and metrics access.
 
-Provides read-only access to Cloud Run service status, metrics, and scaling
-recommendations through the Google Cloud Run API. All operations are bounded
-and never persist data.
+This is the ONLY module in ``dcc.autoscaling`` that contacts a real cloud API.
+It issues live HTTP requests to ``https://run.googleapis.com/v2`` (below) against
+the project named in ``GOOGLE_CLOUD_PROJECT``, so service listings and instance
+counts reflect actual infrastructure.
+
+Every request is built with ``method="GET"`` and redirects are refused, so the
+adapter is read-only by construction: it cannot create, update, delete or scale
+a service, and cannot change capacity.
+
+Data-quality caveat: only ``active_instances`` and ``desired_instances`` are real.
+Request counts, latency, concurrency, error rate, CPU and memory utilisation are
+placeholder zeros pending the Cloud Monitoring API. Do not read them as data.
 
 Requires GOOGLE_CLOUD_PROJECT environment variable and Application Default
 Credentials (ADC) for authentication.
@@ -289,8 +298,15 @@ class CloudRunAdapter:
     ) -> CloudRunScalingRecommendation:
         """Generate scaling recommendations for a Cloud Run service.
 
-        Analyzes current configuration and metrics to recommend optimal
-        min/max instances and concurrency settings.
+        Reads real service state, then applies a simple heuristic. Read-only:
+        the recommendation is returned, never applied, and this adapter has no
+        write path.
+
+        Caveat — the ``current_*`` and ``recommended_*`` fields carry the SAME
+        values. ``current_min_instances`` / ``current_max_instances`` /
+        ``current_concurrency`` are populated from the computed recommendation,
+        not from the service's actual configured min/max/concurrency. Treat
+        ``current_*`` as unmeasured and do not present these as observed state.
         """
         name = _validate_service_name(name)
         region = _validate_region(region)

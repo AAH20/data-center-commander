@@ -1,4 +1,9 @@
-"""Main autoscaling engine — orchestrates HPA analyses and recommendations."""
+"""Main autoscaling engine — orchestrates SIMULATED HPA analyses.
+
+Produces recommendations and an ``AutoscalingReport`` from targets and metrics
+supplied by the caller. No cluster is contacted and no replica count is changed
+anywhere. Cost and savings figures are flat placeholder rates, not billing data.
+"""
 from __future__ import annotations
 
 from datetime import datetime, timezone

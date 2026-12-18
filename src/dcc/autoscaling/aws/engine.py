@@ -1,8 +1,13 @@
-"""Auto Scaling engine: high-level facade for AWS Auto Scaling operations.
+"""Auto Scaling engine: high-level facade over the in-memory simulation.
 
 Coordinates launch templates, ASGs, scaling policies, lifecycle hooks,
-and warm pools into a single management interface. All operations are
-advisory and read-only against the AWS API unless explicitly permitted.
+and warm pools into a single simulated interface. Every manager it holds
+computes on local state; no AWS SDK is imported and no AWS API is called.
+
+``evaluate_scaling`` and ``get_recommendation`` are advisory: they return
+decisions for a human to read and never apply one. The engine has no method
+that changes capacity in AWS, and cannot acquire one without adding a real
+SDK client.
 """
 from __future__ import annotations
 

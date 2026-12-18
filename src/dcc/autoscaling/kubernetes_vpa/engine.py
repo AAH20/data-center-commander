@@ -1,7 +1,11 @@
-"""Main VPA engine — orchestrates VPA analysis and scaling decisions.
+"""Main VPA engine — orchestrates SIMULATED VPA analysis and scaling decisions.
 
 Provides the primary entry point for Kubernetes VPA integration,
 combining recommendations, update policies, and metrics analysis.
+
+All inputs are dataclasses supplied by the caller. No Kubernetes client is
+imported and no API server is contacted, so "scaling decisions" here are
+recommendations to read, not changes applied to a cluster.
 """
 from __future__ import annotations
 

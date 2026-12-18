@@ -1,3 +1,38 @@
+"""Legacy ``/v1`` HTTP surface, served only by ``scripts/run-local.py --legacy``.
+
+This module is **not** the shipped application. The served product is the FastAPI
+app in :mod:`dcc.api_async` (``dcc.api_async:app``), which ``scripts/run-local.py``
+starts by default and which ``Dockerfile.async`` runs. Nothing in ``src/`` imports
+this module, and the default launcher path never loads it (verified: after
+``run-local.py --host 127.0.0.1`` resolves its entry point, ``"dcc.api"`` is absent
+from ``sys.modules``). Requests to ``/v1/*`` against the default app return 404.
+
+It is reachable, though, and it is not dead code:
+
+* ``scripts/run-local.py --legacy`` calls :func:`serve`, which starts a real
+  ``ThreadingHTTPServer`` that answers ``/healthz``, ``/readyz``, ``/``,
+  ``/assets/*`` and thirteen ``/v1/*`` read routes against Postgres.
+* :func:`serve` refuses any host that is not loopback, because this handler has
+  **no authentication at all** -- caller-supplied ``tenant_id`` selects the tenant
+  and no API key is checked. Loopback-only is the entire access control, so it is a
+  development server, never a deployment target.
+* ``docs/openapi.yaml`` describes exactly this module's routes (17 paths, 13 under
+  ``/v1``), not the ``/v2`` product surface. That mismatch is why the published
+  spec and the running product disagree about what exists.
+
+The durable part is the parser layer -- :func:`parse_tenant`,
+:func:`validate_placement_snapshot`, :func:`database_readiness`,
+:func:`connect_pool`. Roughly 108 imported names across 10 test files and the
+launcher reach into this module; 86 of those are :func:`parse_tenant` alone, and
+the path-traversal and XSS suites rely on it as the reference implementation. Do
+not delete this module to tidy the tree: the ``/v1`` routes are covered by
+``tests/integration/test_api_integration.py`` (~100 assertions) and
+``tests/test_azure_prices.py``, and removing them would delete live coverage.
+
+Status summary: parsers are supported; the HTTP surface is a supported,
+loopback-only, unauthenticated legacy mode. See ``docs/legacy-api-audit.md``.
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -131,6 +166,14 @@ def database_readiness(pool) -> tuple[bool, dict[str, str]]:
 
 
 class Handler(BaseHTTPRequestHandler):
+    """Legacy stdlib request handler for the ``/v1`` surface. Not mounted by the product.
+
+    Served only by :func:`serve` under ``run-local.py --legacy``. It performs no
+    authentication: the tenant is taken from the ``tenant_id`` query parameter and the
+    only protection is that :func:`serve` binds loopback. Treat every route here as
+    development-only. The shipped app (``dcc.api_async:app``) enforces auth instead.
+    """
+
     server_version = "DataCenterCommander/0.1"
     pool = None
 
@@ -651,6 +694,16 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(host: str = "127.0.0.1", port: int = 8790) -> None:
+    """Run the legacy ``/v1`` development server. Loopback only, by design.
+
+    This is the entry point behind ``scripts/run-local.py --legacy``. It is not the
+    shipped server: ``dcc.api_async:app`` is. Binding is restricted to loopback
+    because :class:`Handler` has no authentication, so a non-loopback host raises
+    ``ValueError`` before any socket is opened.
+
+    The database is optional -- if :func:`connect_pool` fails, ``Handler.pool`` stays
+    ``None`` and ``/readyz`` reports the failure instead of the process exiting.
+    """
     if host not in {"127.0.0.1", "::1", "localhost"}:
         raise ValueError("development API may bind only to loopback")
     try:

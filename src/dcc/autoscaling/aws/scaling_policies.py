@@ -1,8 +1,12 @@
-"""Scaling policy manager for AWS Auto Scaling.
+"""Scaling policy manager — IN-MEMORY SIMULATION, not an AWS client.
 
-Provides CRUD operations for target tracking, step scaling, simple scaling,
-and predictive scaling policies. All operations are advisory and read-only
-against the AWS API unless explicitly permitted.
+Provides CRUD-shaped operations for target tracking, step scaling, simple
+scaling, and predictive scaling policies. Policies are stored in a local
+``dict``; no AWS SDK is imported and no AWS API is called.
+
+``evaluate`` runs the scaling arithmetic against a metric value you pass in and
+returns a decision. It does not attach the policy to anything, and no CloudWatch
+alarm will ever trigger it.
 """
 from __future__ import annotations
 

@@ -1,4 +1,9 @@
-"""Custom and external metrics handler for Kubernetes HPA."""
+"""Custom and external metrics handler for Kubernetes HPA — stored in memory.
+
+Stores scaling metrics that the caller registers and computes scaling decisions
+from them. It does not query a metrics server, Prometheus, or the Kubernetes
+metrics API; nothing here leaves the process.
+"""
 from __future__ import annotations
 
 from typing import Any, Optional
