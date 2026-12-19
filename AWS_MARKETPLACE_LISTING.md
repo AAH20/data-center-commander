@@ -123,7 +123,7 @@ Data Center Commander is an open, operator-centered system for governing the ful
 
 | Gap | Status |
 |---|---|
-| Partner Central product record | Not created |
+| Partner Central product record | Created — `prod-zr6zp37o33hx6` (type Software → SaaS) |
 | SaaS fulfillment endpoints (ResolveCustomer + GetEntitlements, like GRC_Claw) | Not built for DCC |
 | Hosted SaaS staging URL | None live (`a2zsoc.com/<path>` returns the SPA shell) |
 | Logo | Prepared: `docs/listing-assets/logo-mark-*.png` |
