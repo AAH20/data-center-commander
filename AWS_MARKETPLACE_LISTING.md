@@ -108,7 +108,9 @@ Data Center Commander is an open, operator-centered system for governing the ful
 ## 7. Listing Assets Required
 
 - **Product name:** Data Center Commander (DCC)
-- **Logo:** 120×120 and 300×300 PNG (to produce — not in repo)
+- **Logo:** `docs/listing-assets/logo-mark-{120,300,600}.png` (1:1, white background — prepared)
+- **Listing images (780×439 PNG):** `docs/listing-assets/01..05-*.png` (5 prepared)
+- **Ready-to-paste copy + pricing dimensions:** `AWS_MARKETPLACE_FIELDS.md`
 - **Screenshots:** 13 exist in `docs/media/` (`command-picture.jpg`, `energy-carbon.jpg`, `capacity-resilience.jpg`, `estate-lifecycle.jpg`, `reliability.jpg`, `sizing-economics.jpg`, `placement-tradeoffs.jpg`, `evidence-audit.jpg`, `integrations.jpg`, `operations-queue.jpg`, `data-science-bi.jpg`, `suggested-workloads.jpg`, `critical-grc.jpg`) plus `docs/media/overview.gif`
 - **Video demo:** 2–3 minute walkthrough (to record) using the synthetic demo: `http://127.0.0.1:8795/?tenant_id=dcc00000-0000-4000-8000-000000000001&demo=synthetic`
 - **Documentation:** `README.md`, `BENCHMARKS.md`, `BENCHMARKS-IAC.md`, OpenAPI at `/openapi.json`
@@ -124,7 +126,8 @@ Data Center Commander is an open, operator-centered system for governing the ful
 | Partner Central product record | Not created |
 | SaaS fulfillment endpoints (ResolveCustomer + GetEntitlements, like GRC_Claw) | Not built for DCC |
 | Hosted SaaS staging URL | None live (`a2zsoc.com/<path>` returns the SPA shell) |
-| Logo + demo video | Not present |
+| Logo | Prepared: `docs/listing-assets/logo-mark-*.png` |
+| Demo video | Not recorded |
 | Pricing approval | Figures above are a proposal |
 | Support policy / refund policy / SLA text | To be formalized for the listing |
 | Security questionnaire / data-residency statement | To be completed in Partner Central |
