@@ -124,7 +124,8 @@ Data Center Commander is an open, operator-centered system for governing the ful
 | Gap | Status |
 |---|---|
 | Partner Central product record | Created — `prod-zr6zp37o33hx6` (type Software → SaaS) |
-| SaaS fulfillment endpoints (ResolveCustomer + GetEntitlements, like GRC_Claw) | Not built for DCC |
+| Step 2 delivery configuration | Complete — SaaS delivery option, Fulfillment URL `https://a2zsoc.com/api/marketplace/onboard?product=dcc` |
+| SaaS fulfillment endpoints (ResolveCustomer + GetEntitlements, like GRC_Claw) | Shared a2z-soc route live; DCC landing page not built yet (redirects to /?marketplace=connected&product=dcc) |
 | Hosted SaaS staging URL | None live (`a2zsoc.com/<path>` returns the SPA shell) |
 | Logo | Prepared: `docs/listing-assets/logo-mark-*.png` |
 | Demo video | Not recorded |
