@@ -1,0 +1,4 @@
+domain            = "dcc.a2zsoc.com"
+initial_image_tag = "bootstrap"
+# Set TF_VAR_app_password securely in the operator environment.
+# Set github_oidc_provider_arn to the existing account provider ARN if present.
