@@ -31,3 +31,13 @@ variable "github_oidc_provider_arn" {
   default     = ""
   description = "Existing account GitHub OIDC provider ARN, or empty to create one."
 }
+
+variable "service_desired_count" {
+  type        = number
+  default     = 1
+  description = "Set to zero for the first apply until the database bootstrap completes."
+  validation {
+    condition     = contains([0, 1], var.service_desired_count)
+    error_message = "Use 0 during bootstrap or 1 for the initial production service."
+  }
+}
