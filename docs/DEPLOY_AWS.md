@@ -60,13 +60,12 @@ REG=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.us-east
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "$REG"
 docker build --platform linux/amd64 -t "$REG/dcc:bootstrap" .
 docker push "$REG/dcc:bootstrap"
-terraform -chdir=infra/aws-app apply
+TF_VAR_service_desired_count=0 terraform -chdir=infra/aws-app apply
 terraform -chdir=infra/aws-app output
 ```
 
-The initial service may be unhealthy until the database is bootstrapped.
-The deployment circuit breaker can roll back failed updates. After bootstrap,
-check the service and force a new deployment if necessary.
+The first full apply sets the service desired count to zero. This allows the
+bootstrap task to initialize the database before the ALB checks application readiness.
 
 ## Bootstrap
 
@@ -110,6 +109,14 @@ Deliver the raw key securely to its intended operator. Avoid terminal logs and
 shell history. The Terraform `api_keys` variable must reflect the same value
 before a later apply, or the version can be overwritten. Restart ECS tasks
 after changing the secret.
+
+After installing the API key secret, set the matching `TF_VAR_api_keys` securely
+for subsequent applies, then start the service with
+
+```bash
+terraform -chdir=infra/aws-app apply
+aws ecs wait services-stable --region us-east-1 --cluster dcc --services dcc
+```
 
 ## DNS and verification
 
