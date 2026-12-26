@@ -1,0 +1,58 @@
+name: Deploy AWS application
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'ui/**'
+      - 'database/**'
+      - 'scripts/run-local.py'
+      - 'scripts/bootstrap_db.py'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'Dockerfile'
+      - 'infra/aws-app/**'
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.AWS_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Build and push immutable image
+        env:
+          REG: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 -t "$REG/dcc:$GITHUB_SHA" .
+          docker push "$REG/dcc:$GITHUB_SHA"
+      - name: Register task definition and roll service
+        env:
+          REG: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          aws ecs describe-task-definition --task-definition dcc --query taskDefinition > task.json
+          jq --arg image "$REG/dcc:$GITHUB_SHA" '
+            .containerDefinitions |= map(if .name == "app" then .image = $image else . end) |
+            del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.placementConstraints,
+                .compatibilities,.registeredAt,.registeredBy,.runtimePlatform,.ephemeralStorage)
+          ' task.json > register.json
+          TASK=$(aws ecs register-task-definition --cli-input-json file://register.json --query taskDefinition.taskDefinitionArn --output text)
+          aws ecs update-service --cluster dcc --service dcc --task-definition "$TASK" --force-new-deployment > /dev/null
+          aws ecs wait services-stable --cluster dcc --services dcc
