@@ -1,0 +1,22 @@
+# Example tfvars for infra/aws-app. Copy to terraform.tfvars (gitignored) and edit.
+# No secret belongs in this file - use TF_VAR_dcc_api_keys or update the
+# /dcc/api-keys secret in Secrets Manager after the first key is minted.
+
+region      = "us-east-1"
+environment = "prod"
+domain_name = "dcc.a2zsoc.com"
+
+# 0 on the first apply: tasks must not start before dcc-bootstrap has applied
+# the schema (the ALB health check is /readyz, which 503s on an empty database).
+# Set to 1 after the bootstrap task has succeeded, then `terraform apply`.
+desired_count = 0
+
+app_cpu    = 512
+app_memory = 1024
+
+# Set to false if the account already has the GitHub Actions OIDC provider
+# (aws iam list-open-id-connect-providers).
+create_github_oidc_provider = true
+
+# Keep true in production. Flip to false only for a deliberate teardown.
+enable_deletion_protection = true

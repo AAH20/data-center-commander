@@ -1,0 +1,113 @@
+name: Deploy DCC to AWS
+
+# Rolling deployment of the DCC API onto ECS Fargate (account 767855928083,
+# us-east-1). Infrastructure itself is applied once by an operator from
+# infra/aws-app - this workflow only ships the image and rolls the service.
+#
+# Dormant until the operator sets the repository variable AWS_DEPLOY_ENABLED to
+# 'true' and the secret AWS_DEPLOY_ROLE_ARN to the `github_deploy_role_arn`
+# output of `terraform apply` (see docs/DEPLOY_AWS.md). No long-lived AWS keys:
+# the job assumes a role through GitHub OIDC.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "ui/**"
+      - "database/**"
+      - "scripts/run-local.py"
+      - "scripts/bootstrap_db.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Dockerfile"
+      - "infra/aws-app/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: dcc
+  ECS_CLUSTER: dcc
+  ECS_SERVICE: dcc
+  ECS_TASK_FAMILY: dcc
+
+jobs:
+  deploy:
+    name: Build, push and roll
+    if: ${{ vars.AWS_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: dcc-deploy-${{ github.run_id }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          IMAGE="$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$IMAGE_TAG" -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Register a task-definition revision and roll the service
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          IMAGE="$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+          TASK_DEF=$(mktemp)
+          aws ecs describe-task-definition \
+            --task-definition "$ECS_TASK_FAMILY" \
+            --query 'taskDefinition' \
+            --output json > "$TASK_DEF"
+
+          jq --arg image "$IMAGE" '
+            .containerDefinitions |= map(
+              if .name == "app" then .image = $image else . end
+            )
+            | del(
+                .taskDefinitionArn, .revision, .status, .requiresAttributes,
+                .compatibilities, .registeredAt, .registeredBy,
+                .runtimePlatform, .ephemeralStorage
+              )
+          ' "$TASK_DEF" > "${TASK_DEF}.new"
+
+          ARN=$(aws ecs register-task-definition \
+                  --cli-input-json "file://${TASK_DEF}.new" \
+                  --query 'taskDefinition.taskDefinitionArn' \
+                  --output text)
+          REVISION="${ARN##*:}"
+          echo "registered $ARN"
+
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$ECS_SERVICE" \
+            --task-definition "$ECS_TASK_FAMILY:$REVISION" \
+            --force-new-deployment >/dev/null
+
+          aws ecs wait services-stable \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE"
+          echo "service $ECS_SERVICE stable on revision $REVISION"
