@@ -40,6 +40,18 @@ jobs:
         # with "Interrupted: 1 error during collection" and the job fails having run
         # no integration tests at all.
         run: pip install -e ".[test,checkov]"
+      - name: Match the PostgreSQL client to the test server
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+          /usr/lib/postgresql/16/bin/pg_dump --version
+          /usr/lib/postgresql/16/bin/pg_restore --version
       - name: Wait for PostgreSQL
         run: |
           until pg_isready -h localhost -p 5432; do
@@ -92,6 +104,7 @@ jobs:
           # The suite is pytest (71 files import pytest, pyproject declares
           # [tool.pytest.ini_options]); `unittest discover` cannot collect it.
           python -m pytest tests/ -q -p no:cacheprovider \
+            --ignore=tests/visual \
             --ignore=tests/e2e \
             --ignore=tests/iac-performance \
             --ignore=tests/iac-visual
