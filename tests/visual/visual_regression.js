@@ -121,6 +121,11 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: VIEWPORT });
+  await context.addInitScript(() => {
+    localStorage.setItem('dcc-workspace-profile-v1', JSON.stringify({
+      profile: 'founder', objective: 'energy', saved_at: '2026-01-01T00:00:00Z',
+    }));
+  });
   const page = await context.newPage();
 
   const results = [];
