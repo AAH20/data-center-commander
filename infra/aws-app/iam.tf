@@ -74,7 +74,16 @@ resource "aws_iam_role" "github" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:AAH20/data-center-commander:ref:refs/heads/main"
+        }
+        # GitHub now puts the owner and repository numeric IDs in the sub claim
+        # (repo:OWNER@ownerId/REPO@repoId:ref:...). Match both forms: the new one
+        # is what a workflow_dispatch/push on main presents today, the legacy one
+        # keeps older event types working.
+        StringLike = {
+          "token.actions.githubusercontent.com:sub" = [
+            "repo:AAH20@51206155/data-center-commander@1392258498:ref:refs/heads/main",
+            "repo:AAH20/data-center-commander:ref:refs/heads/main",
+          ]
         }
       }
     }]
