@@ -140,7 +140,10 @@ async function main() {
     process.stdout.write(`  ${view.padEnd(14)} … `);
 
     try {
+      // A hash-only navigation does not reload the SPA or run its initial routing.
+      await page.goto('about:blank');
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+      await page.locator(`#view-${view}.active`).waitFor({ timeout: 15000 });
       // Wait for the view to be active and give JS time to render
       await page.waitForTimeout(2000);
       await page.screenshot({ path: screenshotPath, fullPage: false });
