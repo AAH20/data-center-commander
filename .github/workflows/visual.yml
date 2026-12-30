@@ -1,0 +1,49 @@
+name: Visual regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install application and browser dependencies
+        run: |
+          pip install -e ".[test]"
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Start console
+        run: |
+          python scripts/run-local.py --port 8790 > /tmp/dcc-console.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8790/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/dcc-console.log
+          exit 1
+      - name: Compare console screenshots
+        run: node tests/visual/visual_regression.js
+      - name: Upload visual results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-results
+          path: |
+            tests/visual/summary.json
+            tests/visual/screenshots/
+            tests/visual/diffs/
+          retention-days: 7

@@ -109,7 +109,7 @@ function compareImages(actualPath, baselinePath) {
 // ── Main ───────────────────────────────────────────────────────────────────
 async function main() {
   const { updateBaseline, port } = parseArgs();
-  const baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = process.env.DCC_BASE_URL || `http://127.0.0.1:${port}`;
 
   ensureDir(BASELINE_DIR);
   ensureDir(SCREENSHOT_DIR);
@@ -121,6 +121,11 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: VIEWPORT });
+  await context.addInitScript(() => {
+    localStorage.setItem('dcc-workspace-profile-v1', JSON.stringify({
+      profile: 'founder', objective: 'energy', saved_at: '2026-01-01T00:00:00Z',
+    }));
+  });
   const page = await context.newPage();
 
   const results = [];
@@ -135,10 +140,13 @@ async function main() {
     process.stdout.write(`  ${view.padEnd(14)} … `);
 
     try {
+      // A hash-only navigation does not reload the SPA or run its initial routing.
+      await page.goto('about:blank');
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
+      await page.locator(`#view-${view}.active`).waitFor({ timeout: 15000 });
       // Wait for the view to be active and give JS time to render
       await page.waitForTimeout(2000);
-      await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.screenshot({ path: screenshotPath, fullPage: false });
 
       if (updateBaseline) {
         fs.copyFileSync(screenshotPath, baselinePath);

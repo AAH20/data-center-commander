@@ -144,7 +144,7 @@ class ContractTests(unittest.TestCase):
         api = (ROOT / "src" / "dcc" / "api.py").read_text()
         expansion = (ROOT / "database" / "demo_analytics_expansion.sql").read_text()
         self.assertIn("get('demo')==='synthetic'", ui)
-        self.assertIn("params.get('demo')==='synthetic'", ui)
+        self.assertIn("if(syntheticDemoMode)params.set('demo','synthetic')", ui)
         self.assertIn("show_synthetic = synthetic_demo_mode and synthetic", api)
         self.assertIn('"synthetic_demo_mode": show_synthetic', api)
         self.assertIn("generate_series(0, 2879)", expansion)

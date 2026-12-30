@@ -217,6 +217,7 @@ jobs:
           # them as _FailedTest collection errors and the job could never pass.
           pip install -e ".[test,checkov]" coverage
           coverage run -m pytest tests/ -q -p no:cacheprovider -rs \
+            --ignore=tests/visual \
             --ignore=tests/e2e \
             --ignore=tests/iac-visual \
             --ignore=tests/performance
@@ -234,7 +235,7 @@ jobs:
       - name: Run browser end-to-end tests
         env:
           PYTHONPATH: src
-          DCC_DATABASE_URL: postgresql://postgres:***@localhost:5432/dcc_test
+          DCC_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dcc_test
           HYPOTHESIS_PROFILE: ci
         run: |
           pytest tests/e2e -q -p no:cacheprovider -rs
