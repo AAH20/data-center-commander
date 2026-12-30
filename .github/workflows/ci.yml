@@ -235,7 +235,7 @@ jobs:
       - name: Run browser end-to-end tests
         env:
           PYTHONPATH: src
-          DCC_DATABASE_URL: postgresql://postgres:***@localhost:5432/dcc_test
+          DCC_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dcc_test
           HYPOTHESIS_PROFILE: ci
         run: |
           pytest tests/e2e -q -p no:cacheprovider -rs
