@@ -32,6 +32,7 @@ def _run_visual_regression(update_baseline: bool = False) -> dict:
     env = os.environ.copy()
     env["DCC_BASE_URL"] = BASE_URL
 
+    SUMMARY_FILE.unlink(missing_ok=True)
     result = subprocess.run(
         cmd,
         capture_output=True,
@@ -40,6 +41,9 @@ def _run_visual_regression(update_baseline: bool = False) -> dict:
         env=env,
         cwd=str(VISUAL_DIR.parent),
     )
+
+    if result.returncode != 0 and not SUMMARY_FILE.exists():
+        pytest.fail(f"Visual regression runner failed: {result.stderr}\n{result.stdout}")
 
     if not SUMMARY_FILE.exists():
         pytest.fail(
