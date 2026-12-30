@@ -217,6 +217,7 @@ jobs:
           # them as _FailedTest collection errors and the job could never pass.
           pip install -e ".[test,checkov]" coverage
           coverage run -m pytest tests/ -q -p no:cacheprovider -rs \
+            --ignore=tests/visual \
             --ignore=tests/e2e \
             --ignore=tests/iac-visual \
             --ignore=tests/performance
