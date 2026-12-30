@@ -109,7 +109,7 @@ function compareImages(actualPath, baselinePath) {
 // ── Main ───────────────────────────────────────────────────────────────────
 async function main() {
   const { updateBaseline, port } = parseArgs();
-  const baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = process.env.DCC_BASE_URL || `http://127.0.0.1:${port}`;
 
   ensureDir(BASELINE_DIR);
   ensureDir(SCREENSHOT_DIR);
@@ -138,7 +138,7 @@ async function main() {
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
       // Wait for the view to be active and give JS time to render
       await page.waitForTimeout(2000);
-      await page.screenshot({ path: screenshotPath, fullPage: true });
+      await page.screenshot({ path: screenshotPath, fullPage: false });
 
       if (updateBaseline) {
         fs.copyFileSync(screenshotPath, baselinePath);
