@@ -1,0 +1,42 @@
+{
+  "updated_at": "2027-01-02",
+  "note": "Facts recorded from the AWS console / CloudShell session; edit only from a new observation.",
+  "product": {
+    "id": "prod-zr6zp37o33hx6",
+    "name": "Data Center Commander (DCC) — Data Center Lifecycle Decision Support",
+    "status": "limited",
+    "listed_since": "2026-12"
+  },
+  "solution": {
+    "id": "soln-4zspvv5gv7izg",
+    "status": "limited",
+    "linked_product": "prod-zr6zp37o33hx6"
+  },
+  "revenue_measurement": {
+    "tag": "aws-apn-id-767855928083",
+    "value": "pc:4bfgr1gnf695p3y5j3as7t9at",
+    "tagged_resources": 30,
+    "checked_at": "2026-12-30",
+    "source": "aws resourcegroupstaggingapi get-resources --tag-filters Key=aws-apn-id-767855928083,Values=pc:4bfgr1gnf695p3y5j3as7t9at --query 'ResourceTagMappingList[].ResourceARN' --output text | wc -l"
+  },
+  "architecture_details": {
+    "status": "draft",
+    "pattern": "The product runs entirely on AWS.",
+    "diagram_uploaded": true,
+    "submitted_at": null,
+    "note": "Console form filled and diagram attached 2026-12-30; the Update architecture details submit click was not reached."
+  },
+  "ftr": {
+    "status": "not_requested",
+    "blocked_by": "architecture_details",
+    "validation_page": "https://partnercentral.awspartner.com/partnercentral2/s/offering-details?offeringId=soln-4zspvv5gv7izg",
+    "prerequisites": {
+      "linked_to_exactly_one_product": "Complete",
+      "no_non_marketplace_products": "Complete",
+      "linked_to_software_product": "Complete",
+      "deployed_on_aws": "Incomplete",
+      "revenue_measurement_enabled": "Complete"
+    },
+    "checked_at": "2026-12-30"
+  }
+}

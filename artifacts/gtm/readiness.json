@@ -1,0 +1,306 @@
+{
+  "generated_at": "2027-01-02T13:16:58Z",
+  "base_url": "https://dcc.a2zsoc.com",
+  "tenant": "4507264e-5732-47d3-9198-29e106ae1224",
+  "demo_tenant": "dcc00000-0000-4000-8000-000000000001",
+  "illustrative": true,
+  "disclaimer": "Illustrative planning model \u2014 NOT verified customers, pricing or revenue. Prices and conversion rates are parameters declared by the operator.",
+  "benchmarks": {
+    "healthz": {
+      "url": "https://dcc.a2zsoc.com/healthz",
+      "status": 200,
+      "latency": {
+        "n": 5,
+        "min_ms": 533.36,
+        "p50_ms": 538.11,
+        "p95_ms": 643.56,
+        "max_ms": 643.56
+      }
+    },
+    "readyz": {
+      "url": "https://dcc.a2zsoc.com/readyz",
+      "status": 200,
+      "latency": {
+        "n": 5,
+        "min_ms": 327.57,
+        "p50_ms": 345.56,
+        "p95_ms": 479.74,
+        "max_ms": 479.74
+      }
+    },
+    "overview_tenant": {
+      "url": "https://dcc.a2zsoc.com/v2/overview?tenant_id=4507264e-5732-47d3-9198-29e106ae1224",
+      "status": 401,
+      "latency": {
+        "n": 5,
+        "min_ms": 327.22,
+        "p50_ms": 478.02,
+        "p95_ms": 599.42,
+        "max_ms": 599.42
+      }
+    },
+    "overview_demo": {
+      "url": "https://dcc.a2zsoc.com/v2/overview?tenant_id=dcc00000-0000-4000-8000-000000000001&demo=synthetic",
+      "status": 401,
+      "latency": {
+        "n": 3,
+        "min_ms": 327.06,
+        "p50_ms": 372.21,
+        "p95_ms": 380.56,
+        "max_ms": 380.56
+      }
+    }
+  },
+  "evaluation": {
+    "score": 60,
+    "max_score": 100,
+    "percent": 60.0,
+    "verdict": "close",
+    "gates": [
+      {
+        "id": "live_aws_deployment",
+        "title": "Product is live on AWS (ECS Fargate + RDS behind ALB)",
+        "weight": 20,
+        "status": "pass",
+        "score": 20,
+        "evidence": "healthz=200 p50=538.11ms; readyz=200 ready=true database=ok schema=ok tenant_rls_tables=52"
+      },
+      {
+        "id": "demo_tenant_data",
+        "title": "Demo tenant is seeded (first screen shows data, not zero)",
+        "weight": 20,
+        "status": "fail",
+        "score": 0,
+        "evidence": "demo overview status=401"
+      },
+      {
+        "id": "marketplace_listed",
+        "title": "AWS Marketplace product record exists",
+        "weight": 10,
+        "status": "pass",
+        "score": 10,
+        "evidence": "product=prod-zr6zp37o33hx6 status=limited"
+      },
+      {
+        "id": "revenue_measurement",
+        "title": "Revenue measurement tag is visible to AWS",
+        "weight": 10,
+        "status": "pass",
+        "score": 10,
+        "evidence": "tag aws-apn-id-767855928083=pc:4bfgr1gnf695p3y5j3as7t9at on 30 resources (checked 2026-12-30)"
+      },
+      {
+        "id": "architecture_details",
+        "title": "Architecture details submitted for the Deployed-on-AWS badge",
+        "weight": 10,
+        "status": "fail",
+        "score": 0,
+        "evidence": "architecture_details status=draft"
+      },
+      {
+        "id": "security_pack",
+        "title": "Security / due-diligence pack written",
+        "weight": 10,
+        "status": "pass",
+        "score": 10,
+        "evidence": "docs/SECURITY_PACK.md (7116 bytes)"
+      },
+      {
+        "id": "offer_pack",
+        "title": "Offer pack written (enterprise + campus audit)",
+        "weight": 10,
+        "status": "pass",
+        "score": 10,
+        "evidence": "docs/offers/DCC-ENTERPRISE-OFFER.md + docs/offers/DCC-CAMPUS-DECISION-AUDIT.md"
+      },
+      {
+        "id": "decision_memo",
+        "title": "Decision memo artefact generated from the app",
+        "weight": 10,
+        "status": "fail",
+        "score": 0,
+        "evidence": "missing: artifacts/gtm/decision-memo.md"
+      }
+    ],
+    "missing_gates": [],
+    "weights_assigned": 100
+  },
+  "evolution": {
+    "illustrative": true,
+    "disclaimer": "Illustrative planning model \u2014 NOT verified customers, pricing or revenue. Prices and conversion rates are parameters declared by the operator.",
+    "assumptions": {
+      "reference_value": 300000,
+      "price_elasticity": 0.5,
+      "audit_accept_rate": 0.25,
+      "audit_to_platform_rate": 0.5,
+      "bounds": [
+        {
+          "param": "platform_annual",
+          "low": 120000,
+          "high": 240000,
+          "step": 10000
+        },
+        {
+          "param": "onboarding",
+          "low": 40000,
+          "high": 120000,
+          "step": 10000
+        },
+        {
+          "param": "module",
+          "low": 20000,
+          "high": 60000,
+          "step": 10000
+        },
+        {
+          "param": "audit_fee",
+          "low": 10000,
+          "high": 30000,
+          "step": 5000
+        }
+      ]
+    },
+    "baseline": {
+      "mix": {
+        "platform_annual": 180000,
+        "onboarding": 80000,
+        "module": 40000,
+        "audit_fee": 20000,
+        "contract_value": 300000
+      },
+      "objective_usd": 42500.0,
+      "conversations_per_contract": 8.0
+    },
+    "best": {
+      "mix": {
+        "platform_annual": 240000,
+        "onboarding": 120000,
+        "module": 60000,
+        "audit_fee": 30000,
+        "contract_value": 420000
+      },
+      "objective_usd": 51870.6,
+      "conversations_per_contract": 9.47
+    },
+    "lift_percent": 22.05,
+    "generations": [
+      {
+        "generation": 0,
+        "objective_usd": 42500.0,
+        "contract_value": 300000,
+        "mix": {
+          "platform_annual": 180000,
+          "onboarding": 80000,
+          "module": 40000,
+          "audit_fee": 20000,
+          "contract_value": 300000
+        },
+        "improved": false
+      },
+      {
+        "generation": 1,
+        "objective_usd": 45580.33,
+        "contract_value": 330000,
+        "mix": {
+          "platform_annual": 190000,
+          "onboarding": 90000,
+          "module": 50000,
+          "audit_fee": 25000,
+          "contract_value": 330000
+        },
+        "improved": true
+      },
+      {
+        "generation": 2,
+        "objective_usd": 48579.19,
+        "contract_value": 360000,
+        "mix": {
+          "platform_annual": 200000,
+          "onboarding": 100000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 360000
+        },
+        "improved": true
+      },
+      {
+        "generation": 3,
+        "objective_usd": 49704.86,
+        "contract_value": 380000,
+        "mix": {
+          "platform_annual": 210000,
+          "onboarding": 110000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 380000
+        },
+        "improved": true
+      },
+      {
+        "generation": 4,
+        "objective_usd": 50801.27,
+        "contract_value": 400000,
+        "mix": {
+          "platform_annual": 220000,
+          "onboarding": 120000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 400000
+        },
+        "improved": true
+      },
+      {
+        "generation": 5,
+        "objective_usd": 51339.19,
+        "contract_value": 410000,
+        "mix": {
+          "platform_annual": 230000,
+          "onboarding": 120000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 410000
+        },
+        "improved": true
+      },
+      {
+        "generation": 6,
+        "objective_usd": 51870.6,
+        "contract_value": 420000,
+        "mix": {
+          "platform_annual": 240000,
+          "onboarding": 120000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 420000
+        },
+        "improved": true
+      },
+      {
+        "generation": 7,
+        "objective_usd": 51870.6,
+        "contract_value": 420000,
+        "mix": {
+          "platform_annual": 240000,
+          "onboarding": 120000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 420000
+        },
+        "improved": false
+      },
+      {
+        "generation": 8,
+        "objective_usd": 51870.6,
+        "contract_value": 420000,
+        "mix": {
+          "platform_annual": 240000,
+          "onboarding": 120000,
+          "module": 60000,
+          "audit_fee": 30000,
+          "contract_value": 420000
+        },
+        "improved": false
+      }
+    ]
+  }
+}
