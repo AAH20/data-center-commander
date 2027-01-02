@@ -90,7 +90,7 @@ resource "aws_ecs_service" "this" {
   name            = "dcc"
   cluster         = aws_ecs_cluster.this.id
   task_definition = aws_ecs_task_definition.app.arn
-  desired_count = var.service_desired_count
+  desired_count   = var.service_desired_count
   launch_type     = "FARGATE"
   deployment_circuit_breaker {
     enable   = true
